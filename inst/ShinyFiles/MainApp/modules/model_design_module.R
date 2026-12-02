@@ -64,6 +64,7 @@ model_design_server <- function(id, rv_folderpath, rv_project_name, rv_data,
         just_names <- tools::file_path_sans_ext(files)
       }
       
+      # Update reactive value - this triggers the table refresh
       rv_existing_design_names(just_names)
       updateSelectizeInput(session, "design_to_remove", 
                            choices = just_names, selected = "")
