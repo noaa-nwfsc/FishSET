@@ -44,6 +44,7 @@
 <url><loc>/reference/collapse_leaf_r.html</loc></url>
 <url><loc>/reference/column_check.html</loc></url>
 <url><loc>/reference/combine_zone.html</loc></url>
+<url><loc>/reference/compute_closure_overlaps.html</loc></url>
 <url><loc>/reference/confid_cache_exists.html</loc></url>
 <url><loc>/reference/cpue.html</loc></url>
 <url><loc>/reference/create_alternative_choice.html</loc></url>
@@ -189,6 +190,7 @@
 <url><loc>/reference/make_spat_area.html</loc></url>
 <url><loc>/reference/map_kernel.html</loc></url>
 <url><loc>/reference/map_plot.html</loc></url>
+<url><loc>/reference/map_predicted_probs.html</loc></url>
 <url><loc>/reference/merge_dat.html</loc></url>
 <url><loc>/reference/merge_expected_catch.html</loc></url>
 <url><loc>/reference/meta_tables.html</loc></url>
@@ -277,6 +279,7 @@
 <url><loc>/reference/scallop.html</loc></url>
 <url><loc>/reference/scallop_ports.html</loc></url>
 <url><loc>/reference/seasonalID.html</loc></url>
+<url><loc>/reference/serialize_table.html</loc></url>
 <url><loc>/reference/set_confid_check.html</loc></url>
 <url><loc>/reference/set_quants.html</loc></url>
 <url><loc>/reference/set_user_locoutput.html</loc></url>

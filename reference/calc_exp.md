@@ -10,7 +10,7 @@ calc_exp(
   alt_name = NULL,
   catch,
   price = NULL,
-  defineGroup = NULL,
+  define_group = NULL,
   temp_var = NULL,
   temporal = "daily",
   calc_method = "standardAverage",
@@ -32,25 +32,31 @@ calc_exp(
   Primary data containing information on hauls or trips. Table in
   FishSET database contains the string 'MainDataTable'.
 
+- alt_name:
+
+  Optional character string. Name of the alternative structure. Defaults
+  to `NULL`.
+
 - catch:
 
-  Variable from `dat` containing catch data.
+  Variable from `dataset` containing catch data.
 
 - price:
 
-  Optional, variable from `dat` containing price/value data. Price is
-  multiplied against `catch` to generated revenue. If revenue exists in
-  `dat` and you wish to use this revenue instead of price, then `catch`
-  must be a vector of 1 of length equal to `dat`. Defaults to `NULL`.
+  Optional, variable from `dataset` containing price/value data. Price
+  is multiplied against `catch` to generated revenue. If revenue exists
+  in `dataset` and you wish to use this revenue instead of price, then
+  `catch` must be a vector of 1 of length equal to `dataset`. Defaults
+  to `NULL`.
 
-- defineGroup:
+- define_group:
 
-  Optional, variable from `dat` that defines how to split the fleet.
-  Defaults to treating entire dataframe `dat` as a fleet.
+  Optional, variable from `dataset` that defines how to split the fleet.
+  Defaults to treating entire dataframe `dataset` as a fleet.
 
 - temp_var:
 
-  Optional, temporal variable from `dat`. Set to `NULL` if temporal
+  Optional, temporal variable from `dataset`. Set to `NULL` if temporal
   patterns in catch should not be considered.
 
 - temporal:
@@ -73,8 +79,8 @@ calc_exp(
 - temp_window:
 
   Numeric, temporal window size. If `temp_var` is not `NULL`, set the
-  window size to average catch over. Defaults to 14 (14 days if
-  `temporal` is `"daily"`).
+  window size to average catch over. Defaults to 7 (7 days if `temporal`
+  is `"daily"`).
 
 - day_lag:
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">FishSET</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -115,7 +115,7 @@ in properly unless <code>is.map = TRUE</code>.</p></dd>
 <p>For sql files, use <code>data.type = 'sql'</code>. The function will connect to
   the specified DBI and pull the table. Users must specify the DBI driver
   (<code>drv</code>), for example: <code><a href="https://rsqlite.r-dbi.org/reference/SQLite.html" class="external-link">RSQLite::SQLite()</a></code>,
-  <code>RPostgreSQL::PostgreSQL()</code>, <code>odbc::odbc()</code>. Further arguments
+  <code>RPostgreSQL::PostgreSQL()</code>, <code><a href="https://odbc.r-dbi.org/reference/dbConnect-OdbcDriver-method.html" class="external-link">odbc::odbc()</a></code>. Further arguments
   may be required, including database name (<code>dbname</code>), user id
   (<code>user</code>), and password (<code>password</code>).</p>
 <p>Additional arguments can be added, such as skip lines <code>skip = 2</code> and
@@ -131,7 +131,7 @@ in properly unless <code>is.map = TRUE</code>.</p></dd>
   <code><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">read_dta</a></code> for reading in stata data files,
   <code><a href="https://haven.tidyverse.org/reference/read_spss.html" class="external-link">read_spss</a></code> for reading in spss data files,
   <code><a href="https://haven.tidyverse.org/reference/read_sas.html" class="external-link">read_sas</a></code> for reading in sas data files, and
-  <code><a href="https://jeroen.r-universe.dev/jsonlite/reference/fromJSON.html" class="external-link">fromJSON</a></code> for reading in json files.
+  <code><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">fromJSON</a></code> for reading in json files.
   <code><a href="http://xml2.r-lib.org/reference/read_xml.html" class="external-link">read_xml</a></code> for reading in XML files. Further processing
   may be required. <code><a href="http://xml2.r-lib.org/reference/read_xml.html" class="external-link">read_html</a></code> for reading in html tables.
   See <code>read_sheet</code> in <code><a href="https://googlesheets4.tidyverse.org/reference/range_read.html" class="external-link">range_read</a></code> for

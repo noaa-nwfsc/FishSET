@@ -15,6 +15,7 @@ format_model_data(
   alt_name,
   zone_id,
   unique_obs_id,
+  group_id = NULL,
   select_vars = NULL,
   aux_data = NULL,
   aux_key = NULL,
@@ -51,6 +52,11 @@ format_model_data(
 
   Variable name in the dataset representing the unique observation
   identifier (unique rows in the main data table).
+
+- group_id:
+
+  Optional. Variable name representing the panel or grouping identifier
+  (e.g., vessel or fisher) for mixed logit models with random effects.
 
 - select_vars:
 

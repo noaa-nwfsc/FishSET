@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">FishSET</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,7 +51,7 @@
 <span>  alt_name <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">catch</span>,</span>
 <span>  price <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  defineGroup <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  define_group <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  temp_var <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  temporal <span class="op">=</span> <span class="st">"daily"</span>,</span>
 <span>  calc_method <span class="op">=</span> <span class="st">"standardAverage"</span>,</span>
@@ -75,24 +75,28 @@
 database contains the string 'MainDataTable'.</p></dd>
 
 
+<dt id="arg-alt-name">alt_name<a class="anchor" aria-label="anchor" href="#arg-alt-name"></a></dt>
+<dd><p>Optional character string. Name of the alternative structure. Defaults to <code>NULL</code>.</p></dd>
+
+
 <dt id="arg-catch">catch<a class="anchor" aria-label="anchor" href="#arg-catch"></a></dt>
-<dd><p>Variable from <code>dat</code> containing catch data.</p></dd>
+<dd><p>Variable from <code>dataset</code> containing catch data.</p></dd>
 
 
 <dt id="arg-price">price<a class="anchor" aria-label="anchor" href="#arg-price"></a></dt>
-<dd><p>Optional, variable from <code>dat</code> containing price/value data.
+<dd><p>Optional, variable from <code>dataset</code> containing price/value data.
 Price is multiplied against <code>catch</code> to generated revenue. If revenue exists
-in <code>dat</code> and you wish to use this revenue instead of price, then <code>catch</code>
-must be a vector of 1 of length equal to <code>dat</code>. Defaults to <code>NULL</code>.</p></dd>
+in <code>dataset</code> and you wish to use this revenue instead of price, then <code>catch</code>
+must be a vector of 1 of length equal to <code>dataset</code>. Defaults to <code>NULL</code>.</p></dd>
 
 
-<dt id="arg-definegroup">defineGroup<a class="anchor" aria-label="anchor" href="#arg-definegroup"></a></dt>
-<dd><p>Optional, variable from <code>dat</code> that defines how to split
-the fleet. Defaults to treating entire dataframe <code>dat</code> as a fleet.</p></dd>
+<dt id="arg-define-group">define_group<a class="anchor" aria-label="anchor" href="#arg-define-group"></a></dt>
+<dd><p>Optional, variable from <code>dataset</code> that defines how to split
+the fleet. Defaults to treating entire dataframe <code>dataset</code> as a fleet.</p></dd>
 
 
 <dt id="arg-temp-var">temp_var<a class="anchor" aria-label="anchor" href="#arg-temp-var"></a></dt>
-<dd><p>Optional, temporal variable from <code>dat</code>. Set to <code>NULL</code>
+<dd><p>Optional, temporal variable from <code>dataset</code>. Set to <code>NULL</code>
 if temporal patterns in catch should not be considered.</p></dd>
 
 
@@ -114,7 +118,7 @@ standard average (<code>"standardAverage"</code>), simple lag regression of mean
 
 <dt id="arg-temp-window">temp_window<a class="anchor" aria-label="anchor" href="#arg-temp-window"></a></dt>
 <dd><p>Numeric, temporal window size. If <code>temp_var</code> is not <code>NULL</code>,
-set the window size to average catch over. Defaults to 14 (14 days if <code>temporal</code>
+set the window size to average catch over. Defaults to 7 (7 days if <code>temporal</code>
 is <code>"daily"</code>).</p></dd>
 
 

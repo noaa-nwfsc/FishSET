@@ -13,7 +13,7 @@ and performs optional missing data imputation."><meta property="og:image" conten
 
     <a class="navbar-brand me-2" href="../index.html">FishSET</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,6 +61,7 @@ and performs optional missing data imputation.</p>
 <span>  <span class="va">alt_name</span>,</span>
 <span>  <span class="va">zone_id</span>,</span>
 <span>  <span class="va">unique_obs_id</span>,</span>
+<span>  group_id <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  select_vars <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  aux_data <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  aux_key <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -98,6 +99,11 @@ project's formatted data list.</p></dd>
 <dt id="arg-unique-obs-id">unique_obs_id<a class="anchor" aria-label="anchor" href="#arg-unique-obs-id"></a></dt>
 <dd><p>Variable name in the dataset representing the unique observation
 identifier (unique rows in the main data table).</p></dd>
+
+
+<dt id="arg-group-id">group_id<a class="anchor" aria-label="anchor" href="#arg-group-id"></a></dt>
+<dd><p>Optional. Variable name representing the panel or grouping identifier
+(e.g., vessel or fisher) for mixed logit models with random effects.</p></dd>
 
 
 <dt id="arg-select-vars">select_vars<a class="anchor" aria-label="anchor" href="#arg-select-vars"></a></dt>

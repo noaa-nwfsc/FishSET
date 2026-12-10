@@ -74,9 +74,10 @@ For sql files, use `data.type = 'sql'`. The function will connect to the
 specified DBI and pull the table. Users must specify the DBI driver
 (`drv`), for example:
 [`RSQLite::SQLite()`](https://rsqlite.r-dbi.org/reference/SQLite.html),
-`RPostgreSQL::PostgreSQL()`, `odbc::odbc()`. Further arguments may be
-required, including database name (`dbname`), user id (`user`), and
-password (`password`).
+`RPostgreSQL::PostgreSQL()`,
+[`odbc::odbc()`](https://odbc.r-dbi.org/reference/dbConnect-OdbcDriver-method.html).
+Further arguments may be required, including database name (`dbname`),
+user id (`user`), and password (`password`).
 
 Additional arguments can be added, such as skip lines `skip = 2` and
 header `header = FALSE`. To specify the separator argument for a
@@ -102,10 +103,9 @@ reading in stata data files,
 reading in spss data files,
 [`read_sas`](https://haven.tidyverse.org/reference/read_sas.html) for
 reading in sas data files, and
-[`fromJSON`](https://jeroen.r-universe.dev/jsonlite/reference/fromJSON.html)
-for reading in json files.
-[`read_xml`](http://xml2.r-lib.org/reference/read_xml.md) for reading in
-XML files. Further processing may be required.
+[`fromJSON`](https://rdrr.io/pkg/jsonlite/man/fromJSON.html) for reading
+in json files. [`read_xml`](http://xml2.r-lib.org/reference/read_xml.md)
+for reading in XML files. Further processing may be required.
 [`read_html`](http://xml2.r-lib.org/reference/read_xml.md) for reading
 in html tables. See `read_sheet` in
 [`range_read`](https://googlesheets4.tidyverse.org/reference/range_read.html)

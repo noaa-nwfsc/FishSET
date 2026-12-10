@@ -41,8 +41,8 @@ directory See [`write.table`](https://rdrr.io/r/utils/write.table.html)
 for csv and tab-separated files,
 [`save`](https://rdrr.io/r/base/save.html) for R data files,
 [`write.xlsx`](https://rdrr.io/pkg/openxlsx/man/write.xlsx.html),
-[`read_json`](https://jeroen.r-universe.dev/jsonlite/reference/read_json.html)
-for json files,
+[`read_json`](https://rdrr.io/pkg/jsonlite/man/read_json.html) for json
+files,
 [`st_write`](https://r-spatial.github.io/sf/reference/st_write.html) for
 geojson files,
 [`read_dta`](https://haven.tidyverse.org/reference/read_dta.html) for

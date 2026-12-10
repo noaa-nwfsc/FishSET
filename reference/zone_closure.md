@@ -8,7 +8,9 @@ Define zone closure scenarios
 zone_closure(
   project,
   spatname,
+  mainname = NULL,
   zone_spat,
+  zone_main = NULL,
   lon_spat = NULL,
   lat_spat = NULL,
   epsg = NULL
@@ -31,9 +33,20 @@ zone_closure(
   [`read_dat`](read_dat.md) with `is.map` set to true. `spat` cannot, at
   this time, be loaded from the FishSET database.  
 
+- mainname:
+
+  Optional, data file or character. The main dataset containing
+  non-spatial records that can be used to select zones based on existing
+  variables.
+
 - zone_spat:
 
-  Variable in `spat` that identifies the individual areas or zones.
+  Variable in `spatname` that identifies the individual areas or zones.
+
+- zone_main:
+
+  Variable in `mainname` that identifies the individual areas or zones.
+  Required if `mainname` is provided.
 
 - lon_spat:
 
@@ -54,7 +67,7 @@ zone_closure(
 
 ## Value
 
-Returns a yaml file to the project output folder.
+A Shiny application object.
 
 ## Details
 

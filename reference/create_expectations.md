@@ -14,7 +14,7 @@ create_expectations(
   alt_name,
   catch,
   price = NULL,
-  defineGroup = NULL,
+  define_group = NULL,
   temp_var = NULL,
   temporal = "daily",
   calc_method = "standardAverage",
@@ -59,7 +59,7 @@ create_expectations(
   `dat` and you wish to use this revenue instead of price, then `catch`
   must be a vector of 1 of length equal to `dat`. Defaults to `NULL`.
 
-- defineGroup:
+- define_group:
 
   Optional, variable from `dat` that defines how to split the fleet.
   Defaults to treating entire dataframe `dat` as a fleet.
@@ -152,7 +152,7 @@ output is saved to the FishSET database and called by the
 called first as observed catch and zone inclusion requirements are
 defined there.  
 The primary choices are whether to treat data as a fleet or to group the
-data (`defineGroup`) and the time frame of catch data for calculating
+data (`define_group`) and the time frame of catch data for calculating
 expected catch. Catch is averaged along a daily or sequential timeline
 (`temporal`) using a rolling average. `temp_window` and `day_lag`
 determine the window size and temporal lag of the window for averaging.
@@ -171,7 +171,7 @@ averaging and dummy creation as points in time when fishing occurred.
 ``` r
 if (FALSE) { # \dontrun{
 create_expectations(pollockMainDataTable, "pollock", "exp1", "OFFICIAL_TOTAL_CATCH_MT",
-  price = NULL, defineGroup = "fleet", temp_var = "DATE_FISHING_BEGAN",
+  price = NULL, define_group = "fleet", temp_var = "DATE_FISHING_BEGAN",
   temporal = "daily", calc_method = "standardAverage", 
   empty_catch = "allCatch", empty_expectation = 0.0001, temp_window = 4,
   day_lag = 2, year_lag = 0, dummy_exp = FALSE, 

@@ -151,6 +151,8 @@
   spatial data
 - [`map_kernel()`](map_kernel.md) : Kernel density (hotspot) plot
 - [`map_plot()`](map_plot.md) : Map observed vessel locations
+- [`map_predicted_probs()`](map_predicted_probs.md) : Map FishSET
+  Predicted Probabilities
 - [`merge_dat()`](merge_dat.md) : Merge data tables using a left join
 - [`merge_expected_catch()`](merge_expected_catch.md) : Merge expected
   catch

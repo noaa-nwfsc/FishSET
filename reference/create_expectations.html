@@ -11,7 +11,7 @@ project."><meta property="og:image" content="/logo.png"></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">FishSET</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,7 +59,7 @@ project.</p>
 <span>  <span class="va">alt_name</span>,</span>
 <span>  <span class="va">catch</span>,</span>
 <span>  price <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  defineGroup <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  define_group <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  temp_var <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  temporal <span class="op">=</span> <span class="st">"daily"</span>,</span>
 <span>  calc_method <span class="op">=</span> <span class="st">"standardAverage"</span>,</span>
@@ -106,7 +106,7 @@ in <code>dat</code> and you wish to use this revenue instead of price, then <cod
 must be a vector of 1 of length equal to <code>dat</code>. Defaults to <code>NULL</code>.</p></dd>
 
 
-<dt id="arg-definegroup">defineGroup<a class="anchor" aria-label="anchor" href="#arg-definegroup"></a></dt>
+<dt id="arg-define-group">define_group<a class="anchor" aria-label="anchor" href="#arg-define-group"></a></dt>
 <dd><p>Optional, variable from <code>dat</code> that defines how to split
 the fleet. Defaults to treating entire dataframe <code>dat</code> as a fleet.</p></dd>
 
@@ -195,7 +195,7 @@ out-of-sample data. If <code>FALSE</code> generate for primary data table. Defau
   function. <code><a href="create_alternative_choice.html">create_alternative_choice</a></code> must be called first as observed
   catch and zone inclusion requirements are defined there.<br>
   The primary choices are whether to treat data as a fleet or to group the data
-  (<code>defineGroup</code>) and the time frame of catch data for calculating expected catch.
+  (<code>define_group</code>) and the time frame of catch data for calculating expected catch.
   Catch is averaged along a daily or sequential timeline (<code>temporal</code>) using a rolling
   average. <code>temp_window</code> and <code>day_lag</code> determine the window size and temporal
   lag of the window for averaging. Use <code><a href="temp_obs_table.html">temp_obs_table</a></code> before using
@@ -213,7 +213,7 @@ out-of-sample data. If <code>FALSE</code> generate for primary data table. Defau
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="fu">create_expectations</span><span class="op">(</span><span class="va">pollockMainDataTable</span>, <span class="st">"pollock"</span>, <span class="st">"exp1"</span>, <span class="st">"OFFICIAL_TOTAL_CATCH_MT"</span>,</span></span>
-<span class="r-in"><span>  price <span class="op">=</span> <span class="cn">NULL</span>, defineGroup <span class="op">=</span> <span class="st">"fleet"</span>, temp_var <span class="op">=</span> <span class="st">"DATE_FISHING_BEGAN"</span>,</span></span>
+<span class="r-in"><span>  price <span class="op">=</span> <span class="cn">NULL</span>, define_group <span class="op">=</span> <span class="st">"fleet"</span>, temp_var <span class="op">=</span> <span class="st">"DATE_FISHING_BEGAN"</span>,</span></span>
 <span class="r-in"><span>  temporal <span class="op">=</span> <span class="st">"daily"</span>, calc_method <span class="op">=</span> <span class="st">"standardAverage"</span>, </span></span>
 <span class="r-in"><span>  empty_catch <span class="op">=</span> <span class="st">"allCatch"</span>, empty_expectation <span class="op">=</span> <span class="fl">0.0001</span>, temp_window <span class="op">=</span> <span class="fl">4</span>,</span></span>
 <span class="r-in"><span>  day_lag <span class="op">=</span> <span class="fl">2</span>, year_lag <span class="op">=</span> <span class="fl">0</span>, dummy_exp <span class="op">=</span> <span class="cn">FALSE</span>, </span></span>

@@ -1,7 +1,6 @@
 # Save unique closure scenarios
 
-Used to save unique closures scenarios to the closures yaml file located
-in the project output folder.
+Saves closure scenarios in the project's internal SQLite database.
 
 ## Usage
 

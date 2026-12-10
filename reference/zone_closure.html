@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">FishSET</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,7 +49,9 @@
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">zone_closure</span><span class="op">(</span></span>
 <span>  <span class="va">project</span>,</span>
 <span>  <span class="va">spatname</span>,</span>
+<span>  mainname <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">zone_spat</span>,</span>
+<span>  zone_main <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  lon_spat <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  lat_spat <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  epsg <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -74,8 +76,18 @@ with <code><a href="read_dat.html">read_dat</a></code> with <code>is.map</code> 
 cannot, at this time, be loaded from the FishSET database. <br></p></dd>
 
 
+<dt id="arg-mainname">mainname<a class="anchor" aria-label="anchor" href="#arg-mainname"></a></dt>
+<dd><p>Optional, data file or character. The main dataset containing
+non-spatial records that can be used to select zones based on existing variables.</p></dd>
+
+
 <dt id="arg-zone-spat">zone_spat<a class="anchor" aria-label="anchor" href="#arg-zone-spat"></a></dt>
-<dd><p>Variable in <code>spat</code> that identifies the individual areas or zones.</p></dd>
+<dd><p>Variable in <code>spatname</code> that identifies the individual areas or zones.</p></dd>
+
+
+<dt id="arg-zone-main">zone_main<a class="anchor" aria-label="anchor" href="#arg-zone-main"></a></dt>
+<dd><p>Variable in <code>mainname</code> that identifies the individual areas or zones.
+Required if <code>mainname</code> is provided.</p></dd>
 
 
 <dt id="arg-lon-spat">lon_spat<a class="anchor" aria-label="anchor" href="#arg-lon-spat"></a></dt>
@@ -96,7 +108,7 @@ See <a href="http://spatialreference.org/" class="external-link">http://spatialr
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Returns a yaml file to the project output folder.</p>
+    <p>A Shiny application object.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
