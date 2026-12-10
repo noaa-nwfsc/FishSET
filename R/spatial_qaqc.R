@@ -205,38 +205,45 @@ spatial_qaqc <- function(dat,
             call. = FALSE)
   }
   
-  # Handle EPSG code based on user input 
-  if(is_empty(epsg)) epsg <- NULL # set epsg to null if empty value passed via shiny
+  # UPDATED: Assign default EPSG:4326 if spatdat has no CRS before any st_transform()
+  if (is_empty(epsg)) epsg <- NULL # set epsg to null if empty value passed via shiny
+  
+  if (is.na(sf::st_crs(spatdat))) {
+    spatdat <- sf::st_set_crs(spatdat, 4326)
+  }
   
   if (!is.null(epsg)) { # user-defined epsg
     dat_sf <- sf::st_transform(dat_sf, crs = epsg)
     spatdat <- sf::st_transform(spatdat, crs = epsg)
     
-    
-  } else if (!is.na(sf::st_crs(spatdat))) { # use epsg from spatial data
+  } else { # use CRS from spatdat (defaults to 4326 if it was missing)
     dat_sf <- sf::st_transform(dat_sf, sf::st_crs(spatdat))
-    
-  } else { # set default epsg code
-    spatdat <- sf::st_transform(spatdat, crs = 4326)
   }
   
-  # Base map creation -----------------------------------------------------------------------------
-  # Get the bounding box of the primary data
+# Base map creation -----------------------------------------------------------------------------
+  # Get bbox in 4326 and pad by 5 degrees so nearby coastline is included
+  bbox_4326 <- sf::st_bbox(sf::st_transform(dat_sf, 4326))
+  pad_bbox <- c(
+    xmin = max(-180, unname(bbox_4326["xmin"]) - 5),
+    ymin = max(-90,  unname(bbox_4326["ymin"]) - 5),
+    xmax = min(180,  unname(bbox_4326["xmax"]) + 5),
+    ymax = min(90,   unname(bbox_4326["ymax"]) + 5)
+  )
+  
+  # Load world map without xlim/ylim to avoid "all regions out of bounds" error
+  base_map <- ggplot2::map_data("world")
+  base_map <- dat_to_sf(base_map, lon = "long", lat = "lat", id = "group",
+                        cast = "POLYGON", multi = TRUE, crs = 4326)
+  
+  # Crop in 4326 before projecting to a regional CRS (like 3338)
+  sf::sf_use_s2(FALSE)
+  base_map <- suppressWarnings(sf::st_crop(base_map, pad_bbox))
+  base_map <- sf::st_transform(base_map, crs = sf::st_crs(spatdat))
+  
+  # Keep the projected bounding box for coord_sf()
   bbox <- sf::st_bbox(dat_sf)
   
-  # Create a world map base layer limited to the data's bounding box
-  base_map <- ggplot2::map_data("world",
-                                xlim = c(bbox["xmin"], bbox["xmax"]),
-                                ylim = c(bbox["ymin"], bbox["ymax"]))
-  
-  # Convert the base map to an 'sf' object with the same CRS as the data
-  base_map <- dat_to_sf(base_map, lon = "long", lat = "lat", id = "group",
-                        cast = "POLYGON", multi = TRUE, crs = sf::st_crs(spatdat))
-  
   # Plotting helpers ------------------------------------------------------------------------------
-  lon_sym <- rlang::sym(lon.dat)
-  lat_sym <- rlang::sym(lat.dat)
-  
   # Helper function to get the grouping expression for plots
   group_exp <- function() {
     if (!is.null(group)) {
@@ -252,11 +259,11 @@ spatial_qaqc <- function(dat,
   sf_use_s2(FALSE) 
   
   ## 1. Observations on land ----------------------------------------------------------------------
-  # User st_intersects to check if data points intersect with land polygons
+  # Use st_intersects to check if data points intersect with land polygons
   land_pts <- sf::st_intersects(dat_sf, base_map)
   obs_on_land <- lengths(land_pts) > 0
   
-  # If any observations are on land, long the warning and generate a plot
+  # If any observations are on land, log the warning and generate a plot
   if (sum(obs_on_land) > 0) {
     land_ind <- which(obs_on_land)
     n_land <- sum(obs_on_land)
@@ -269,13 +276,12 @@ spatial_qaqc <- function(dat,
     land_col <- "ON_LAND"
     dataset[[land_col]] <- obs_on_land
     
-    # Generate a plot of points on land
+    # UPDATED: Use geom_sf(data = dat_sf[...]) so points align with projected CRS
     land_plot <-
       ggplot2::ggplot() +
       ggplot2::geom_sf(data = base_map) +
-      ggplot2::geom_point(data = dataset[land_ind, ],
-                          ggplot2::aes(x = !!lon_sym, y = !!lat_sym),
-                          size = 2, alpha = .25, color = "red") +
+      ggplot2::geom_sf(data = dat_sf[land_ind, ],
+                       size = 2, alpha = .25, color = "red") +
       ggplot2::coord_sf(xlim = c(bbox[1], bbox[3]), ylim = c(bbox[2], bbox[4]),
                         expand = TRUE) +
       ggplot2::labs(title = "Obs on land", x = "Longitude", y = "Latitude",
@@ -321,13 +327,12 @@ spatial_qaqc <- function(dat,
     out_col <- "OUTSIDE_ZONE"
     dataset[[out_col]] <- obs_out_not_land
     
-    # Generate plot of points outside zones
+    # UPDATED: Use geom_sf(data = dat_sf[...])
     outside_plot <-
       ggplot2::ggplot() +
       ggplot2::geom_sf(data = base_map) +
-      ggplot2::geom_point(data = dataset[out_nl_ind, ],
-                          ggplot2::aes(x = !!lon_sym, y = !!lat_sym),
-                          size = 2, alpha = .25, color = "red") +
+      ggplot2::geom_sf(data = dat_sf[out_nl_ind, ],
+                       size = 2, alpha = .25, color = "red") +
       ggplot2::coord_sf(xlim = c(bbox[1], bbox[3]), ylim = c(bbox[2], bbox[4]),
                         expand = TRUE) +
       ggplot2::labs(title = "Obs outside zone", x = "Longitude", y = "Latitude",
@@ -359,13 +364,12 @@ spatial_qaqc <- function(dat,
     bound_col <- "ON_ZONE_BOUNDARY"
     dataset[[bound_col]] <- obs_on_bound
     
-    # Generate a plot of points on boundaries
+    # UPDATED: Use geom_sf(data = dat_sf[...])
     bound_plot <-
       ggplot2::ggplot() +
       ggplot2::geom_sf(data = base_map) +
-      ggplot2::geom_point(data = dataset[bound_ind, ],
-                          ggplot2::aes(x = !!lon_sym, y = !!lat_sym),
-                          size = 1, alpha = .25, color = "red") +
+      ggplot2::geom_sf(data = dat_sf[bound_ind, ],
+                       size = 1, alpha = .25, color = "red") +
       ggplot2::coord_sf(xlim = c(bbox[1], bbox[3]), ylim = c(bbox[2], bbox[4]),
                         expand = TRUE) +
       ggplot2::labs(title = "Obs on zone boundary", x = "Longitude", y = "Latitude",
@@ -390,13 +394,12 @@ spatial_qaqc <- function(dat,
   n_expected <- sum(obs_expected_loc)
   p_expected <- round(n_expected/nrow(dataset) * 100, 1)
   
-  # Generate a plot of points in the "expected" location
+  # UPDATED: Use geom_sf(data = dat_sf[...])
   expected_plot <-
     ggplot2::ggplot() +
     ggplot2::geom_sf(data = base_map) +
-    ggplot2::geom_point(data = dataset[obs_expected_loc, ],
-                        ggplot2::aes(x = !!lon_sym, y = !!lat_sym),
-                        size = 1, alpha = .15, color = "red") +
+    ggplot2::geom_sf(data = dat_sf[obs_expected_loc, ],
+                     size = 1, alpha = .15, color = "red") +
     ggplot2::coord_sf(xlim = c(bbox[1], bbox[3]), ylim = c(bbox[2], bbox[4]),
                       expand = TRUE) +
     ggplot2::labs(title = "Obs in expected location", x = "Longitude", y = "Latitude",
@@ -410,7 +413,7 @@ spatial_qaqc <- function(dat,
           plot.subtitle = ggplot2::element_text(size = 14))
   
   # Spatial summary table -------------------------------------------------------------------------
-  # Create  a summary table of the spatial checks
+  # Create a summary table of the spatial checks
   spat_tab <- agg_helper(dataset, 
                          value = c(expected_col, out_col, land_col, bound_col),
                          group = c("YEAR", group), fun = sum)
@@ -425,7 +428,7 @@ spatial_qaqc <- function(dat,
                        c("YEAR", "n", group, last_cols)]
   
   # Distance from nearest zone calculation and analysis -------------------------------------------
-  # If more than half of the observations are outside the spatial bounds, show and error
+  # If more than half of the observations are outside the spatial bounds, show an error
   if(p_expected < 50) {
     showNotification("Over 50% of the observations are outside of the study location and/or 
                      on land. Check for errors in latitude and longitude values in the primary 
@@ -436,21 +439,26 @@ spatial_qaqc <- function(dat,
   } else if (sum(obs_outside) > 0) {
     # If any observations are outside the zones, calculate distances
     
-    # Prep data and fix units
-    # Project to EPSG:3857 (Web Mercator) to ensure results are in METERS.
-    metric_crs <- 3857
-    pts_calc <- sf::st_transform(dat_sf[obs_outside, ], metric_crs)
+    # UPDATED: Use the current projected CRS (e.g., EPSG:3338) if already projected;
+    # only fall back to EPSG:3857 when data are in geographic (long/lat) coordinates.
+    if (isTRUE(sf::st_is_longlat(dat_sf))) {
+      metric_crs <- 3857
+      pts_calc <- sf::st_transform(dat_sf[obs_outside, ], metric_crs)
+      spat_metric <- sf::st_transform(spatdat, metric_crs)
+    } else {
+      pts_calc <- dat_sf[obs_outside, ]
+      spat_metric <- spatdat
+    }
     
-    # Simplify and project spatial data
-    spat_simp <- sf::st_simplify(spatdat, preserveTopology = TRUE, dTolerance = 50)
+    # Simplify spatial data in metric units (dTolerance = 50m)
+    spat_simp <- sf::st_simplify(spat_metric, preserveTopology = TRUE, dTolerance = 50)
     
     # Handle empty geometries from simplification
     empty_idx <- sf::st_is_empty(spat_simp)
-    if (any(empty_idx)) spat_simp[empty_idx, ] <- spatdat[empty_idx, ]
+    if (any(empty_idx)) spat_simp[empty_idx, ] <- spat_metric[empty_idx, ]
     
-    # Transform to metric and cast to boundary lines
-    spat_calc <- sf::st_transform(spat_simp, metric_crs)
-    spat_calc <- sf::st_boundary(spat_calc)
+    # Cast to boundary lines
+    spat_calc <- sf::st_boundary(spat_simp)
     
     # Initialize distance vector
     dist_vec <- numeric(nrow(pts_calc))
@@ -598,7 +606,7 @@ spatial_qaqc <- function(dat,
   
   # Filter out null entries
   ind <- vapply(out, function(x) !is.null(x), logical(1))
-  out_nms <- names(ind[ind][-1])# skip primary data
+  out_nms <- names(ind[ind][-1]) # skip primary data
   
   # Save output to project folder -----------------------------------------------------------------
   lapply(out_nms, function(nm) {
@@ -657,7 +665,6 @@ spat_qaqc_gui <- function(dataset, project, spatdat, checks = NULL) {
     } else if ("gtable" %in% class(out)) {
       
       tagList(renderPlot(gridExtra::grid.arrange(out), ...))
-      
       
     } else if (all(class(out) == "list")) {
       
@@ -798,9 +805,10 @@ spat_qaqc_gui <- function(dataset, project, spatdat, checks = NULL) {
           
           q_test <- quietly_test(spatial_qaqc)
           
+          # UPDATED: Pass input$spat_qaqc_epsg through to spatial_qaqc()
           out <- q_test(dataset, project, spatdat, lon.dat = input$spat_qaqc_lon, 
-                        lat.dat = input$spat_qaqc_lat, date = input$spat_qaqc_date, 
-                        group = input$spat_qaqc_grp)
+                        lat.dat = input$spat_qaqc_lat, epsg = input$spat_qaqc_epsg,
+                        date = input$spat_qaqc_date, group = input$spat_qaqc_grp)
           
           flag_nms <- c("ON_LAND", "OUTSIDE_ZONE", "ON_ZONE_BOUNDARY")
           spat_qaqc_r$flag <- vapply(flag_nms, function(x) x %in% names(out$dataset), logical(1))
@@ -1067,4 +1075,4 @@ spat_qaqc_gui <- function(dataset, project, spatdat, checks = NULL) {
       observeEvent(input$close, stopApp())
     }
   )
-} 
+}

@@ -169,6 +169,15 @@ spatial_checks_server <- function(id, rv_project_name, rv_data, rv_folderpath){
       # Wrap the main spatial QA/QC function to catch any errors or warnings quietly.
       q_test <- quietly_test(spatial_qaqc)
       
+      epsg_val <- trimws(input$epsg_code_input)
+      epsg_val <- if (is.null(epsg_val) || epsg_val == "") {
+        NULL
+      } else if (grepl("^[0-9]+$", epsg_val)) {
+        as.integer(epsg_val)
+      } else {
+        epsg_val
+      }
+      
       # Execute the spatial QA/QC function with the required data and parameters.
       spat_check_out <- q_test(dat = rv_data$main, 
                                project = project_name, 
@@ -176,7 +185,7 @@ spatial_checks_server <- function(id, rv_project_name, rv_data, rv_folderpath){
                                lon.dat = selected_vars$main$main_lon,
                                lat.dat = selected_vars$main$main_lat,
                                date = selected_vars$main$main_date,
-                               epsg = input$epsg_code_input)
+                               epsg = epsg_val)
       
       # Process the output if the checks ran successfully.
       if (!is_value_empty(spat_check_out)) {

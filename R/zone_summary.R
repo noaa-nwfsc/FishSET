@@ -32,9 +32,15 @@
 #'  when aggregating by regulatory zone and `dat_center = FALSE` when
 #'  aggregating by closure area. 
 #' @param plot_type Type of plot output; dynamic (`leaflet` object) or static
-#'    (`ggplot` object)
+#'  (`ggplot` object). Dynamic plots require WGS 84 (`EPSG:4326`); if the
+#'  spatial data uses another CRS, `plot_type` automatically switches to
+#'  `"static"`.
 #' @param output  Output a `"plot"`, `"table"`, or both (`"tab_plot"`).
 #'  Defaults to `"plot"`.
+#' @param crs Optional. Coordinate reference system (e.g., EPSG code like `3338`
+#'  or `4326`, or a `crs` object) to transform spatial data into. If `NULL`,
+#'  uses the existing CRS of `spat` (or defaults to `4326` if missing). Any CRS
+#'  other than `4326` forces `plot_type = "static"`.
 #' @details Observations in `dat` must be assigned to regulatory zones to 
 #'  use this function. See [assignment_column()] for details. 
 #'  `zone_summary` can return: the number of observations per zone 
@@ -95,7 +101,8 @@ zone_summary <- function(dat,
                          na.rm = TRUE,
                          dat_center = TRUE,
                          plot_type = "dynamic",
-                         output = "plot") {
+                         output = "plot",
+                         crs = NULL) {
 
   
   # Pull in datasets ------------------------------------------------------------------------------
@@ -221,6 +228,21 @@ zone_summary <- function(dat,
     zone_tab[[zone.dat]] <- as.character(zone_tab[[zone.dat]])
     spatdat[[zone.spat]] <- as.character(spatdat[[zone.spat]])
     
+    # Assign WGS 84 if CRS is missing, then transform if user supplied a CRS
+    if (is.na(sf::st_crs(spatdat))) {
+      spatdat <- sf::st_set_crs(spatdat, 4326)
+    }
+    if (!is.null(crs)) {
+      spatdat <- sf::st_transform(spatdat, crs = crs)
+    }
+    
+    # Dynamic (leaflet) plots only support WGS 84 (EPSG:4326)
+    if (sf::st_crs(spatdat) != sf::st_crs(4326) && plot_type != "static") {
+      warning("Dynamic plots require WGS 84 (EPSG:4326). Switching plot_type to 'static'.",
+              call. = FALSE)
+      plot_type <- "static"
+    }
+    
     merge_spat <- function(z_tab) {
       
       by_vec <- zone.dat
@@ -228,13 +250,9 @@ zone_summary <- function(dat,
       # merge spatdat w/ zone summary
       
       spat_join <- dplyr::left_join(spatdat[zone.spat], z_tab,
-                                    
                                     relationship = "many-to-many", by = by_vec)
-      # use WGS 84 if crs is missing
-      if (is.na(sf::st_crs(spatdat))) {
-        spat_join <- sf::st_transform(spat_join, crs = 4326)
-      }
-      if (any(!(sf::st_is_valid(spatdat)))) {
+      
+      if (any(!(sf::st_is_valid(spat_join)))) {
         spat_join <- sf::st_make_valid(spat_join)
       }
       
@@ -249,40 +267,47 @@ zone_summary <- function(dat,
     
     # Base map ------------------------------------------------------------------------------------
     if (dat_center)  {
-      # create a bbox using zones that exist in dat
+      # create a bbox using zones that exist in dat (kept in target CRS for coord_sf)
       z_ind <- spatdat[[zone.spat]] %in% unique(zone_tab[[zone.dat]])
-      bbox <- sf::st_bbox(spatdat[z_ind, ]) # keeps shifted long
+      bbox <- sf::st_bbox(spatdat[z_ind, ])
       
     } else bbox <- sf::st_bbox(spatdat) # use entire spatial data
     
-    # world2 uses 0 - 360 lon format
-    use_world2 <- shift_long(spatdat)
-    map_name <- ifelse(use_world2, "world2", "world")
-    
-    # Extract x-limits
-    x_limits <- c(bbox["xmin"], bbox["xmax"])
-    
-    if (use_world2) {
-      x_limits <- ifelse(x_limits < 0, x_limits + 360, x_limits)
-      # Ensure xmax is actually greater than xmin after shifting 
-      x_limits <- sort(x_limits)
+    # Only build base_map for static ggplot (leaflet uses OpenStreetMap tiles)
+    if (plot_type == "static") {
+      
+      # Transform bbox to WGS 84 (degrees) for ggplot2::map_data()
+      bbox_4326 <- bbox %>%
+        sf::st_as_sfc() %>%
+        sf::st_transform(4326) %>%
+        sf::st_bbox()
+      
+      # world2 uses 0 - 360 lon format
+      use_world2 <- FishSET:::shift_long(sf::st_transform(spatdat, 4326))
+      map_name <- ifelse(use_world2, "world2", "world")
+      
+      # Extract x-limits
+      x_limits <- c(bbox_4326["xmin"], bbox_4326["xmax"])
+      
+      if (use_world2) {
+        x_limits <- ifelse(x_limits < 0, x_limits + 360, x_limits)
+        # Ensure xmax is actually greater than xmin after shifting 
+        x_limits <- sort(x_limits)
+      }
+      
+      base_map <- ggplot2::map_data(map = map_name,
+                                    xlim = x_limits,
+                                    ylim = c(bbox_4326["ymin"], bbox_4326["ymax"]))
+      
+      # Assign WGS 84, build polygons, then transform to match spat_join's CRS
+      base_map <- sf::st_as_sf(base_map, 
+                               coords = c("long", "lat"),
+                               crs = 4326) %>%
+        dplyr::group_by(dplyr::across(dplyr::all_of("group"))) %>%
+        dplyr::summarize(do_union = FALSE) %>%
+        sf::st_cast("POLYGON") %>%
+        sf::st_transform(sf::st_crs(spat_join))
     }
-    
-    base_map <- ggplot2::map_data(map = map_name,
-                                  xlim = x_limits,
-                                  ylim = c(bbox["ymin"], bbox["ymax"]))
-    
-    # convert data to sf for plotting purposes
-    base_map <- sf::st_as_sf(base_map, 
-                             coords = c("long", "lat"),
-                             crs = sf::st_crs(spat_join))
-    
-    # convert points to polygon
-    base_map <-
-      base_map %>%
-      dplyr::group_by(dplyr::across(dplyr::all_of("group"))) %>%
-      dplyr::summarize(do_union = FALSE) %>%
-      sf::st_cast("POLYGON")
     
     # plot ----
     var_sym <- rlang::sym(val_var)
@@ -354,6 +379,29 @@ zone_summary <- function(dat,
         hideGroup("Points")
     }
     
+    create_static_multi_plot <- function(multdat) {
+      p_levels <- unique(multdat[[group]]) # what if too many levels?
+      lapply(p_levels, function(x) {
+        dat <- dplyr::filter(multdat, .data[[group]] == !!x)
+        
+        if (count) {
+          if (calc_perc) {
+            l_name <- paste0("% of total obs: \n ", x)
+          } else {
+            l_name <- paste("# of obs: \n ", x)
+          }
+        } else {
+          if (calc_perc) {
+            l_name <- paste0("% of ", var, ": \n", x)
+          } else {
+            l_name <- paste0(fun, " ", var, ": \n", x)
+          }
+        }
+        
+        suppressWarnings(z_plot_fun_static(dat, legend_name = l_name))
+      })
+    }
+    
     if (multi_plot) {
       
       create_layered_map <- function(multdat, group, legend_name) {
@@ -416,47 +464,23 @@ zone_summary <- function(dat,
         my_map
       } 
       
-      if(plot_type == "dynamic"){
-        z_plot <- create_layered_map(spat_join, group,legend_name = legend_name)
-        
-      } else{ 
-        #static plot
-        p_levels <- unique(spat_join[[group]]) # what if too many levels?
-        z_plot <- lapply(p_levels, function(x) {
-          dat <- dplyr::filter(spat_join, .data[[group]] == !!x)
-          
-          if (count) {
-            # update legend to include group name
-            if (calc_perc) {legend_name <- paste0("% of total obs: \n ", x)
-            }else {legend_name <- paste("# of obs: \n ", x)}
-            
-          } else {
-            
-            if (calc_perc) {legend_name <- paste0("% of ", var, ": \n", x)
-            } else {legend_name <- paste0(fun, " ", var, ": \n", x)}
-          }
-          
-          Zone <- dat[[zone.spat]] 
-          z_plot <-  suppressWarnings(z_plot_fun_static(dat,legend_name = legend_name))
-          
-          
-        })
-        
-        z_plot
-      } 
+      if (plot_type == "dynamic") {
+        z_plot <- create_layered_map(spat_join, group, legend_name = legend_name)
+      } else {
+        z_plot <- create_static_multi_plot(spat_join)
+      }
+      
       # save plot
       save_nplot(project, "zone_summary", z_plot)
       
     } else {
       
-      if(plot_type == "dynamic"){
+      if (plot_type == "dynamic") {
         z_plot <- z_plot_fun_dynamic(spat_join, legend_name = legend_name)
-        
-      } else{ 
-        #static plot
+      } else {
         z_plot <- suppressWarnings(z_plot_fun_static(spat_join, legend_name = legend_name))
-        
-      }    
+      }
+      
       # save plot
       save_plot(project, "zone_summary", z_plot)
     }
@@ -470,19 +494,21 @@ zone_summary <- function(dat,
       spat_join_c <- merge_spat(zone_tab_c)
       spat_join <- spat_join_c %>% dplyr::filter(.data[[val_var]] != -999)
       
-      
       if (multi_plot) {
-        
-        z_plot <- create_layered_map(spat_join, group,legend_name = legend_name)
+        if (plot_type == "dynamic") {
+          z_plot <- create_layered_map(spat_join, group, legend_name = legend_name)
+        } else {
+          z_plot <- create_static_multi_plot(spat_join)
+        }
         
         # save plot
         save_nplot(project, "zone_summary_confid", z_plot)
         
       } else {
-        if(plot_type == "dynamic"){
+        if (plot_type == "dynamic") {
           z_plot <- suppressWarnings(z_plot_fun_dynamic(spat_join,
                                                         legend_name = legend_name))
-        } else{
+        } else {
           z_plot <- suppressWarnings(z_plot_fun_static(spat_join, 
                                                        legend_name = legend_name))
         }
@@ -499,11 +525,11 @@ zone_summary <- function(dat,
   zone_summary_function <- list()
   zone_summary_function$functionID <- "zone_summary"
   zone_summary_function$args <- list(dat, spat, project, zone.dat, zone.spat,
-                                     count, var, group, fun, na.rm, dat_center, output)
+                                     count, var, group, fun, na.rm, dat_center,
+                                     plot_type, output, crs)
   log_call(project, zone_summary_function)
   
   if (output == "plot") z_plot
   else if (output == "tab_plot") list(table = zone_tab, plot = z_plot)
   else zone_tab
 }
-
