@@ -183,6 +183,13 @@ fishset_design <- function(formula,
   # Extract the specific dataframe
   data <- full_lf_list[[which(names(full_lf_list) == formatted_data_name)]]
   
+  # Strip "units" class so Matrix::sparse.model.matrix() and scaling functions see plain numeric vectors
+  for (col_nm in names(data)) {
+    if (inherits(data[[col_nm]], "units")) {
+      data[[col_nm]] <- as.numeric(data[[col_nm]])
+    }
+  }
+  
   # Check that input args are available in data
   if (!all(c(unique_obs_id, zone_id) %in% names(data))) {
     stop("Specified 'unique_obs_id' or 'zone_id' columns not found in the dataset.")

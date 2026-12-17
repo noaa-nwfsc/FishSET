@@ -276,6 +276,13 @@ format_model_data <- function(project,
     }
     
     df <- left_join(df, distance_long, by = c("zones", unique_obs_id))
+    
+    # Strip "units" class so downstream sparse matrices and scalers receive plain numeric values
+    for (col_nm in names(df)) {
+      if (inherits(df[[col_nm]], "units")) {
+        df[[col_nm]] <- as.numeric(df[[col_nm]])
+      }
+    }
   }
   
   # Reshape and join expectation matrix -----------------------------------------------------------
