@@ -228,38 +228,49 @@ format_model_data_server <- function(id, rv_folderpath, rv_project_name,
       
       
       # Check Expectations / Alternative Matrix Match
-      if (input$expectations_name_input != "" && input$alt_name_input != "") {
-        
-        # Fetch the expectations table from the database
+      # Normalize selected expectations names (NULL if none selected)
+      selected_exp_names <- input$expectations_name_input
+      if (!is.null(selected_exp_names)) {
+        selected_exp_names <- selected_exp_names[nzchar(selected_exp_names)]
+      }
+      final_expectations <- if (length(selected_exp_names) > 0) selected_exp_names else NULL
+      
+      # Check Expectations / Alternative Matrix Match for EVERY selected matrix
+      if (!is.null(final_expectations) && !is.null(input$alt_name_input) && nzchar(input$alt_name_input)) {
         exp_table_name <- paste0(project_name, "ExpectedCatch")
         
         exp_master_list <- tryCatch({
           unserialize_table(exp_table_name, project_name)
         }, error = function(e) return(NULL))
         
-        # Extract the settings for the selected expectations matrix
-        exp_settings_key <- paste0(input$expectations_name_input, "_settings")
-        
-        if (!is.null(exp_master_list) && !is.null(exp_master_list[[exp_settings_key]])) {
+        if (!is.null(exp_master_list)) {
+          mismatched <- character(0)
           
-          # Compare the saved choice matrix to the selected one
-          saved_alt_name <- exp_master_list[[exp_settings_key]]$alt_name
-          
-          if (!is.null(saved_alt_name) && saved_alt_name != input$alt_name_input) {
+          for (exp_name in final_expectations) {
+            exp_settings_key <- paste0(exp_name, "_settings")
+            saved_alt_name <- exp_master_list[[exp_settings_key]]$alt_name
             
-            # Show error and halt
+            if (!is.null(saved_alt_name) && !identical(saved_alt_name, input$alt_name_input)) {
+              mismatched <- c(mismatched, sprintf("%s (uses '%s')", exp_name, saved_alt_name))
+            }
+          }
+          
+          if (length(mismatched) > 0) {
             shinyjs::hide("run_format_spinner_container")
             shinyjs::enable("run_format_btn")
             
             showModal(modalDialog(
               title = "Error: Matrix Mismatch",
-              paste0("The selected expected catch matrix ('", input$expectations_name_input, 
-                     "') was created using a different alternative choice matrix ('",
-                     saved_alt_name, "'). Please select the matching alternative matrix."),
+              paste0(
+                "One or more selected expected catch matrices were created using a different ",
+                "alternative choice matrix than '", input$alt_name_input, "': ",
+                paste(mismatched, collapse = "; "),
+                ". Please select matching matrices."
+              ),
               easyClose = TRUE,
               footer = modalButton("Close")
             ))
-            return() # Halt execution
+            return()
           }
         }
       }
@@ -283,7 +294,7 @@ format_model_data_server <- function(id, rv_folderpath, rv_project_name,
           aux_data       = final_aux_data,
           aux_key        = final_aux_key,
           gridded_data   = final_grid_data,
-          expectations   = input$expectations_name_input,
+          expectations   = final_expectations,
           distance       = input$distance_input,
           distance_units = if(input$distance_input) input$distance_units_input else NULL,
           crs            = if(input$distance_input && 
@@ -568,7 +579,9 @@ format_model_data_ui <- function(id) {
                                                     into the dataset. Important: This matrix must 
                                                     have been created using the specific 
                                                     Alternative choice matrix selected above.")), 
-                                   choices = NULL, width = "100%")
+                                   choices = NULL, 
+                                   multiple = TRUE,
+                                   width = "100%")
                   )
                 )
               ),
